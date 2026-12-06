@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dr Susee's Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, sporty, personal — a doctor who codes
+IDEA: a match-night stadium; every net you score in opens a part of the story
+PICTURE: the playable pitch with a ball you dribble and shoot
+COLOUR and TYPE: mown-stripe green, kit red, floodlight white; Bebas Neue scoreboard lettering + Nunito
+LAYOUT: name, scoreboard, pitch in a stadium frame, touch controls, quick links, text version */
+:root{color-scheme:light dark;--bg:light-dark(#e9f1e6,#0e1712);--ink:light-dark(#18241c,#e7efe9);--soft:light-dark(#4a5c50,#a7baad);--card:light-dark(#ffffff,#16241b);--line:light-dark(#cad8c3,#2a3d31);--red:#d2452f;--board:#151b22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;line-height:1;letter-spacing:.5px;text-wrap:balance}
+a{color:var(--red);font-weight:800}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1000px;margin:0 auto}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}.top h1{font-size:clamp(46px,8vw,72px);margin:0}.top p{margin:4px 0 0;color:var(--soft);max-width:60ch}</style>
+<header class="band" style="padding-bottom:14px"><div class="wrap top"><div><h1>Dr Susee</h1><p>Doctor (PG Anatomy) and self-taught developer. Grab the ball and shoot — every net opens a part of my story.</p></div><a href="#text">Skip to text version</a></div></header>
+
+<style>
+.score{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--board);color:#fff;border-radius:12px 12px 0 0;padding:8px 16px;font:22px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:1px}
+.score b{color:#f6d743;font-weight:400}
+.score span{white-space:nowrap}@media(max-width:420px){.box{padding:18px 14px}.back p{font-size:12px}.ci{width:54px;height:54px}.front b{font-size:20px}.score{font-size:18px;padding:8px 12px}}
+.stad{background:#232a33;padding:8px;border-radius:0 0 14px 14px;box-shadow:0 18px 30px rgba(0,0,0,.25)}
+canvas{display:block;width:100%;border-radius:6px;background:#56a03e;touch-action:none}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:18px}
+.hint{font:800 17px Nunito,sans-serif;margin:0}.keys{color:var(--soft);font-size:15px}
+.ctrls{display:flex;gap:28px;align-items:center;margin-inline:auto}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
+.pad button,.kick{font:24px "Bebas Neue",Impact,sans-serif;border:0;border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.pad button.on{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.kick{width:84px;height:84px;border-radius:50%;background:var(--red);color:#fff;box-shadow:0 5px 0 #8f2a1b;letter-spacing:1px}.kick:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2a1b}
+@media (hover:hover) and (pointer:fine){.ctrls{display:none}}
+@media (hover:none),(pointer:coarse){.keys{display:none}}
+.jump{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}.jump span{color:var(--soft);font-weight:700;margin-right:4px}
+.jump button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.jump button.seen{border-color:var(--red)}
+.jl{display:inline-flex;align-items:center;font:800 15px Nunito,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid #d9b92a;background:var(--card);color:var(--ink);text-decoration:none}
+</style>
+<main class="band" style="padding-top:4px"><div class="wrap">
+<div class="score"><span>Anatomy United</span><span>Goals <b id="goals">0</b> · Seen <b id="seen">0</b>/5</span></div>
+<div class="stad"><canvas id="cv" aria-label="Football pitch. Arrow keys or WASD to run, Space to kick. Score in a net to open a section."></canvas></div>
+<div class="bar"><p class="hint" id="hint">Run to the ball to pick it up.</p><span class="keys">Run: WASD or arrow keys · Kick: Space</span>
+<div class="ctrls"><div class="pad"><span></span><button data-k="up" aria-label="Up">▲</button><span></span><button data-k="left" aria-label="Left">◀</button><span></span><button data-k="right" aria-label="Right">▶</button><span></span><button data-k="down" aria-label="Down">▼</button><span></span></div><button class="kick" id="kick" aria-label="Kick">Kick</button></div></div>
+<div class="jump" id="jump"><span>Or jump straight to:</span><a class="jl" href="#roadmap">Roadmap</a></div>
+</div></main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(8,14,10,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.modal.open{display:flex}
+.box{background:var(--card);max-width:700px;width:100%;max-height:85vh;overflow:auto;border-radius:16px;border-top:8px solid var(--red);padding:22px;position:relative}
+.box h2{font-size:40px;margin:0 50px 2px 0}.tag{color:var(--soft);margin:0 0 12px;font-weight:800}
+.close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:800 18px Nunito,sans-serif;cursor:pointer}
+.item{border-top:2px solid var(--line);padding:10px 0}.item h3{font-size:24px;margin:0 0 2px}.item p{margin:0}
+.ii{width:40px;height:40px;border-radius:10px;background:var(--bg);color:var(--red);display:grid;place-items:center}.ii svg{width:22px;height:22px}
+.item{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.mi{width:50px;height:50px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;margin-bottom:10px}.mi svg{width:28px;height:28px}
+.sub{display:flex;align-items:center;gap:6px}.sub svg{width:18px;height:18px;color:var(--red)}
+.hi{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--red);color:#fff;margin-right:10px;vertical-align:-4px}.hi svg{width:20px;height:20px}
+.jump button,.jl{display:inline-flex;align-items:center;gap:7px}.jump svg{width:18px;height:18px;color:var(--red)}
+.fh{margin:0 0 8px;color:var(--soft);font-size:14px}
+.pj{border-top:2px solid var(--line)}.pj summary{display:grid;grid-template-columns:40px minmax(0,1fr) 24px;gap:12px;align-items:center;padding:10px 0;cursor:pointer;list-style:none;min-height:56px}
+.pj summary::-webkit-details-marker{display:none}.pj summary b{font:24px/1.05 "Bebas Neue",Impact,sans-serif;font-weight:400}
+.chev svg{width:22px;height:22px;color:var(--soft);transition:transform .2s}.pj[open] .chev svg{transform:rotate(180deg)}
+.pj summary:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:8px}
+.pb{padding:0 0 14px 52px}.pb p{margin:0 0 10px}
+.go{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--red);color:#fff;text-decoration:none;font-weight:800}.go svg{width:18px;height:18px}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.card{perspective:900px;aspect-ratio:3/4.4;animation:deal .5s var(--d) both cubic-bezier(.2,.8,.3,1.2)}
+@keyframes deal{from{opacity:0;transform:translateY(24px) rotate(-6deg) scale(.9)}}
+.inner{position:relative;height:100%;transition:transform .55s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 10px}
+.front{border:0;cursor:pointer;color:#fff;font:inherit;--c:#d2452f;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 85%,#fff) 0%,var(--c) 45%,color-mix(in srgb,var(--c) 70%,#000) 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.2)}
+.front::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 14px,transparent 14px 28px)}
+.p-BOT .front,.p-DEV .front,.p-SOCIAL .front{--c:#2f6fb0}.p-MED .front,.p-NOTES .front{--c:#13877e}.p-CODE .front{--c:#7a4fb0}.p-MAIL .front{--c:#c08a12}.p-APP .front{--c:#2e8b4e}.p-API .front{--c:#7a4fb0}.p-TOOL .front{--c:#c08a12}
+.cn{position:absolute;top:8px;left:12px;font:34px/1 "Bebas Neue",Impact,sans-serif}.cp{position:absolute;top:40px;left:12px;font:800 12px Nunito,sans-serif;opacity:.9}
+.ci{margin-top:30px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;position:relative}.ci svg{width:34px;height:34px}
+.front b,.back b{font:22px/1 "Bebas Neue",Impact,sans-serif;font-weight:400;margin:12px 0 8px;position:relative}
+.cs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:auto;position:relative}.cs i{font:800 11px Nunito,sans-serif;font-style:normal;background:rgba(0,0,0,.22);border-radius:6px;padding:2px 6px}
+.back{transform:rotateY(180deg);background:#151b22;color:#fff;justify-content:flex-start;gap:6px;overflow-y:auto;scrollbar-width:none}.back::-webkit-scrollbar{display:none}.back b{font-size:19px}.back b{margin:4px 0 0}.back p{margin:0;font-size:13px;line-height:1.4;color:#d6dde4}
+.back .go{margin-top:auto;min-height:40px;padding:0 12px;font-size:14px}.priv{margin-top:auto;font-size:13px;color:#a9b3bd}
+.fb{background:none;border:0;color:#a9b3bd;font:700 12px Nunito,sans-serif;min-height:32px;cursor:pointer;text-decoration:underline}
+.front:focus-visible,.fb:focus-visible{outline:3px solid #f6d743;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:6px 0 14px;list-style:none}.chips li{background:var(--bg);border-radius:8px;padding:4px 10px;font-weight:800;font-size:15px}
+.sub{font-weight:800;margin:8px 0 0;color:var(--soft)}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="box"><button class="close" id="close" aria-label="Close">✕</button><span class="mi" id="mi"></span><h2 id="mt"></h2><p class="tag" id="mtag"></p><div id="mbody"></div></div></div>
+
+<style>
+.road h2{font-size:clamp(34px,5vw,48px);margin:0}.road .lead{margin:4px 0 0;color:var(--soft)}
+.rtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px}
+.flt{display:flex;flex-wrap:wrap;gap:8px}.flt button,.nav button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.flt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav{display:flex;gap:8px}.nav button{width:44px;padding:0}
+.prog{height:10px;background:var(--line);border-radius:5px;margin-top:14px;overflow:hidden}.prog i{display:block;height:100%;background:#3c9a4a;border-radius:5px}
+.pl{font-size:14px;color:var(--soft);margin:6px 0 0}
+.rail{overflow-x:auto;scroll-snap-type:x mandatory;margin-top:10px;padding-bottom:10px}
+.track{display:flex;gap:14px;list-style:none;margin:0;padding:0 2px;position:relative;width:max-content}
+.track::before{content:"";position:absolute;left:0;right:0;top:20px;height:16px;background:#2f353d;border-radius:8px}
+.track::after{content:"";position:absolute;left:8px;right:8px;top:27px;height:2px;background:repeating-linear-gradient(90deg,#f6d743 0 14px,transparent 14px 26px)}
+.ms{flex:none;width:236px;scroll-snap-align:start;position:relative;padding-top:58px}.ms[hidden]{display:none}
+.pin{position:absolute;top:6px;left:14px;width:44px;height:44px;border-radius:50%;border:4px solid var(--card);z-index:1;background:#8a96a6;color:#fff;display:grid;place-items:center}.pin svg{width:20px;height:20px}.now .pin{color:#151b22}
+.done .pin{background:#3c9a4a}.now .pin{background:#f6d743;box-shadow:0 0 0 6px rgba(246,215,67,.35)}
+.mc{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:96px}
+.now .mc{border-color:#d9b92a}.mc b{display:block;font:24px/1.05 "Bebas Neue",Impact,sans-serif;font-weight:400;margin:2px 0 4px}
+.st{font-size:13px;font-weight:800;color:var(--soft)}.more{display:none;font-size:15px}.mc[aria-expanded=true] .more{display:block}
+.tap{font-size:13px;color:var(--soft)}.mc[aria-expanded=true] .tap{display:none}
+</style>
+<section class="band road" id="roadmap"><div class="wrap">
+<h2>My road so far</h2><p class="lead">From anatomy halls to shipping apps. Tap a milestone to read more.</p>
+<div class="rtop"><div class="flt" id="flt"><button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="done">Done</button><button aria-pressed="false" data-f="now">Now</button><button aria-pressed="false" data-f="next">Next</button></div>
+<div class="nav"><button id="rp" aria-label="Previous milestones">◀</button><button id="rn" aria-label="Next milestones">▶</button></div></div>
+<div class="prog"><i id="pbar"></i></div><p class="pl" id="plbl"></p>
+<div class="rail" id="rail" tabindex="0" aria-label="Roadmap milestones"><ol class="track" id="track"></ol></div>
+<p class="note">Milestones from my projects; dates left out on purpose — add yours before going live.</p>
+</div></section>
+<style>.txt{background:var(--card);border-top:6px solid var(--red)}.txt h2{font-size:clamp(34px,5vw,48px);margin:0 0 6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:20px}.sec h3{font-size:30px;margin:0}.note{font-size:13px;color:var(--soft)}</style>
+<section class="band txt" id="text"><div class="wrap"><h2>Text version</h2><p class="note">Draft content based on my projects — edit before going live. <a href="#cv">Back to the pitch</a></p><div class="grid" id="tgrid"></div></div></section>
+<footer class="band" style="text-align:center;color:var(--soft);font-size:14px">© 2026 Dr Susee · Built by hand, one pass at a time</footer>
+
+<script>
+{
+const I={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+play:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
+chart:'<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
+phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M10 17h4"/>',
+layout:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
+store:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+crown:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+book:'<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13"/>',
+server:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M15 12h.01M18 13h.01"/>',
+shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+at:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
+pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+pulse:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+chev:'<path d="M6 9l6 6 6-6"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+bracket:'<path d="M3 5h6v5M3 19h6v-5M9 7.5h4v9H9M13 12h8"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]||''}</svg>`;
+const items=a=>a.map(([t,d,u,n])=>`<div class="item"><span class="ii">${ic(n)}</span><div><h3>${u?`<a href="${u}">${t}</a>`:t}</h3><p>${d}</p></div></div>`).join('');
+const PJ=[
+['Stathut.in','Clash of Clans stats hub: player pages, a global Legend League tracker, an upgrade tracker and game guides.','https://stathut.in','chart','WEB',['HTML/JS','FastAPI','VPS']],
+['StatHut app','Flutter Android app for player and clan lookup, leaderboards and war logs, with favourites and dark mode.','','phone','APP',['Flutter','Dart']],
+['Barbarix','Discord bot for my clan family: CWL signups, Legend day stats with graphs, and member duels.','','bot','BOT',['Python','discord.py']],
+['StatHut backend','Python, FastAPI and SQLite service on my own VPS that records players, clans and wars every two hours.','','server','API',['FastAPI','SQLite']],
+['BrawlBuddy','Brawl Stars stats site and Discord bot: best picks for the current maps, brawlers, leaderboards and player search.','https://brawlstars.stathut.in','game','BOT',['Python','Flask']],
+['Mythical War League','Website for the Clash of Clans war league I run: divisions, rosters and results.','https://mwl.stathut.in','trophy','WEB',['HTML/JS','VPS']],
+['FWA Evolution','Website for my FWA clan family: clans, war status and guides.','https://fwa.stathut.in','shield','WEB',['HTML/JS','API']],
+['CB7 Esports fan site','A free fan-made site for CB7 Esports, with live roster and clan data.','https://cb7.stathut.in','globe','WEB',['HTML/JS','Live data']],
+['BracketBase','Free tournament bracket maker: seeded knockout brackets for 2 to 64 players, score reporting and automatic byes, no sign-up.','https://bracketbase.vercel.app','bracket','TOOL',['Web app','Vercel']]];
+const cards=(a,note='')=>`<p class="fh">Tap a card to flip it.</p><div class="deck">`+a.map(([t,d,u,n,pos,st,btn],k)=>`<div class="card p-${pos}" style="--d:${k*70}ms"><div class="inner"><button class="face front" aria-label="${t}: show details"><span class="cn">${k+1}</span><span class="cp">${pos}</span><span class="ci">${ic(n)}</span><b>${t}</b><span class="cs">${st.map(x=>`<i>${x}</i>`).join('')}</span></button><div class="face back"><b>${t}</b><p>${d}</p>${u?`<a class="go" href="${u}">${btn||'Visit site'} ${ic('arrow')}</a>`:note?`<span class="priv">${note}</span>`:''}<button class="fb">Flip back</button></div></div></div>`).join('')+`</div>`;
+const chips=a=>`<ul class="chips">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const W=900,H=660,L=48,R=852,TOP=48,BOT=612;
+const D=[
+{id:'about',icon:'user',label:'About me',name:'Left goal',side:'L',a:260,b:400,html:`<p>I'm Dr Susee — a doctor from India who has completed my postgraduate degree in Anatomy.</p><p>I started coding with zero experience and taught myself Python by building real things. Today I run a Clash of Clans stats website, an Android app and Discord bots used by gaming communities, and I make anatomy easier to learn through short videos.</p><p>Medicine taught me patience and precision. Code lets me build tools people actually use.</p>`},
+{id:'projects',icon:'folder',label:'Projects',name:'Right goal',side:'R',a:260,b:400,html:cards(PJ,'Private build'),text:items(PJ)},
+{id:'skills',icon:'target',label:'Skills',name:'Training net',side:'T',a:200,b:320,html:`<p class="sub">${ic('pulse')}Medicine</p>${chips(['Human anatomy (PG)','Teaching','MCQ writing'])}<p class="sub">${ic('code')}Code</p>${chips(['Python','discord.py','FastAPI','SQLite','Flutter / Dart','HTML, CSS, JS','Linux VPS','nginx'])}`},
+{id:'content',icon:'play',label:'Content',name:'Training net',side:'T',a:580,b:700,html:items([
+['AnatSphere on YouTube','Short, clear anatomy explainers for students.','https://youtube.com/@AnatSphere','play'],
+['Anatomy notes and MCQ sets','Written notes and practice questions for MBBS students.','','pen'],
+['Websites','Sites for clinics, esports teams and gaming communities.','','globe']])},
+{id:'contact',icon:'mail',label:'Contact',name:'Training net',side:'B',a:390,b:510,html:items([
+['X (Twitter)','@BeeSusee','https://x.com/BeeSusee','at'],
+['YouTube','@AnatSphere','https://youtube.com/@AnatSphere','play'],
+['Email','Add your email here','','mail']])}];
+const AB=[['Doctor','Completed and passed my postgraduate degree in Anatomy. I know the human body inside out, and I love teaching it.','','cap','MED',['PG Anatomy']],
+['Self-taught developer','Started coding with zero experience and taught myself Python by building real projects people use.','','code','DEV',['Python','Zero to shipped']],
+['Builder','Stats sites, an Android app and Discord bots for gaming communities, plus anatomy videos for students.','','trophy','DEV',['Web','Apps','Bots']]];
+const SK=[['Human anatomy','My specialty: completed my PG in Anatomy.','','pulse','MED',['PG']],
+['Teaching','Explaining anatomy simply, in short videos and notes.','','play','MED',['Shorts','Notes']],
+['MCQ writing','Practice question sets for MBBS students.','','pen','MED',['MBBS']],
+['Python','My first language. It powers my bots and backend.','','code','CODE',['Bots','APIs']],
+['Discord bots','Barbarix and BrawlBuddy, built with discord.py.','','bot','CODE',['discord.py']],
+['FastAPI and SQLite','The StatHut backend that tracks players, clans and wars.','','server','CODE',['API','Database']],
+['Flutter','The StatHut Android app.','','phone','CODE',['Dart']],
+['Web','HTML, CSS and JavaScript for all my sites.','','globe','CODE',['HTML','CSS','JS']],
+['Linux VPS','Running my bots and sites around the clock with nginx, SSL and systemd.','','shield','CODE',['nginx','SSL']]];
+const CT=[['AnatSphere','Short, clear anatomy explainers for students on YouTube.','https://youtube.com/@AnatSphere','play','VIDEO',['YouTube','Shorts'],'Watch'],
+['Notes and MCQ sets','Written anatomy notes and practice questions for MBBS students.','','pen','NOTES',['MBBS']],
+['Websites','Sites for clinics, esports teams and gaming communities. Get in touch!','','globe','WEB',['Clinics','Esports']]];
+const CO=[['X (Twitter)','@BeeSusee','https://x.com/BeeSusee','at','SOCIAL',['@BeeSusee'],'Open X'],
+['YouTube','@AnatSphere','https://youtube.com/@AnatSphere','play','VIDEO',['@AnatSphere'],'Open YouTube'],
+['Email','stathutofficial@gmail.com','mailto:stathutofficial@gmail.com','mail','MAIL',['Gmail'],'Send email']];
+Object.assign(D[0],{text:D[0].html,html:`<p>I'm Dr Susee, a doctor from India who codes.</p>`+cards(AB)});
+Object.assign(D[2],{text:D[2].html,html:cards(SK)});
+Object.assign(D[3],{text:items(CT),html:cards(CT)});
+Object.assign(D[4],{text:items(CO),html:cards(CO)});
+document.getElementById('tgrid').innerHTML=D.map(d=>`<article class="sec"><h3><span class="hi">${ic(d.icon)}</span>${d.label}</h3>${d.text||d.html}</article>`).join('');
+const jump=document.getElementById('jump');jump.querySelector('.jl').insertAdjacentHTML('afterbegin',ic('map'));jump.querySelector('.jl').insertAdjacentHTML('beforebegin',D.map(d=>`<button data-id="${d.id}">${ic(d.icon)}${d.label}</button>`).join(''));
+
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,TOUCH=matchMedia('(pointer: coarse)').matches;
+let cssW=0,cssH=0,scale=1,dpr=1,phone=false;
+function resize(){cssW=cv.clientWidth;phone=cssW<640;cssH=Math.round(phone?Math.min(innerHeight*.6,cssW*1.25):Math.min(cssW*H/W,innerHeight*.78));cv.style.height=cssH+'px';dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);scale=phone?cssW/420:cssH/H}
+const ro=new ResizeObserver(resize);ro.observe(cv);resize();
+
+const hsh=(x,y,i)=>{let n=(x*374761393+y*668265263+i*974634547)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
+const P={x:450,y:420,fx:0,fy:-1,moving:false,t:0,has:false,cool:0},B={x:450,y:330,vx:0,vy:0,r:7,a:0};
+const keys=new Set();let open=false,cel=null,goals=0,lastF=null;const seen=new Set();const conf=[];
+const pal={h:'#2a1d14',s:'#c98d5e',k:'#1a1a1a',r:'#d2452f',w:'#ffffff'};
+const FRONT=["....hhhh....","...hhhhhh...","...ssssss...","...skssks...","...ssssss...","....ssss....","..rrrrrrrr..",".rrrwwwwrrr.",".srrrwwrrrs.",".srrrrrrrrs.","..rrrrrrrr..","..wwwwwwww..","..www..www..","..sss..sss..","..rrr..rrr..","..kkk..kkk.."];
+const BACK=FRONT.map((r,i)=>i==2||i==3?"...hhhhhh...":i==7?".rrrrrrrrrr.":i==8?".srrrrrrrrs.":r);
+const LEGS=["..www...ww..","..sss...ss..","..rrr...rr..","..kkk...kk.."];
+const ADS=['DR SUSEE','STATHUT.IN','ANATSPHERE','BARBARIX','BRAWLBUDDY','DR SUSEE','STATHUT.IN'];
+
+function stadium(){c.fillStyle='#232a33';c.fillRect(0,0,W,H);
+ const cols=['#d2452f','#f6d743','#ffffff','#2f6fb0','#3c7a4a','#e98fb1','#8a96a6'];
+ for(let y=2;y<H;y+=7)for(let x=2;x<W;x+=7){if(x>24&&x<W-30&&y>24&&y<H-30)continue;c.fillStyle=cols[hsh(x,y,1)*7|0];c.fillRect(x,y,4,4)}
+ const seg=W/ADS.length;c.font='15px "Bebas Neue",Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';
+ ADS.forEach((t,i)=>{[[26,i],[H-48,i+1]].forEach(([y,j])=>{c.fillStyle=j%2?'#151b22':'#d2452f';c.fillRect(i*seg,y,seg,22);c.fillStyle='#fff';c.fillText(t,i*seg+seg/2,y+12)})});
+ c.fillStyle='#151b22';c.fillRect(26,26,22,H-52);c.fillRect(W-48,26,22,H-52)}
+function pitch(){for(let i=0;i<12;i++){c.fillStyle=i%2?'#56a03e':'#5fab46';c.fillRect(L+i*67,TOP,67,BOT-TOP)}
+ c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.strokeRect(L,TOP,R-L,BOT-TOP);
+ c.beginPath();c.moveTo(450,TOP);c.lineTo(450,BOT);c.stroke();c.beginPath();c.arc(450,330,70,0,7);c.stroke();
+ c.fillStyle='#fff';c.beginPath();c.arc(450,330,4,0,7);c.fill();
+ c.strokeRect(L,210,120,240);c.strokeRect(L,270,48,120);c.strokeRect(R-120,210,120,240);c.strokeRect(R-48,270,48,120);
+ c.beginPath();c.arc(L+120,330,40,-1.2,1.2);c.stroke();c.beginPath();c.arc(R-120,330,40,Math.PI-1.2,Math.PI+1.2);c.stroke()}
+function net(d){let x,y,w,h;if(d.side=='L'){x=L-28;y=d.a;w=28;h=d.b-d.a}else if(d.side=='R'){x=R;y=d.a;w=28;h=d.b-d.a}else if(d.side=='T'){x=d.a;y=TOP-26;w=d.b-d.a;h=26}else{x=d.a;y=BOT;w=d.b-d.a;h=26}
+ c.fillStyle='rgba(15,20,26,.85)';c.fillRect(x,y,w,h);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1;c.beginPath();
+ for(let i=x;i<=x+w;i+=7){c.moveTo(i,y);c.lineTo(i,y+h)}for(let j=y;j<=y+h;j+=7){c.moveTo(x,j);c.lineTo(x+w,j)}c.stroke();
+ c.strokeStyle='#fff';c.lineWidth=4;c.strokeRect(x,y,w,h);
+ const lx=d.side=='L'?L+62:d.side=='R'?R-62:(d.a+d.b)/2,ly=d.side=='T'?TOP+24:d.side=='B'?BOT-24:d.a-22;
+ c.font='19px "Bebas Neue",Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';const tw=c.measureText(d.label).width+18;
+ const on=P.has&&!cel&&aim()==d;c.fillStyle=on?'#f6d743':seen.has(d.id)?'rgba(210,69,47,.9)':'rgba(0,0,0,.5)';c.beginPath();c.roundRect(lx-tw/2,ly-12,tw,24,12);c.fill();c.fillStyle=on?'#151b22':'#fff';c.fillText(d.label,lx,ly+1)}
+function player(){const S=P.fy<0&&Math.abs(P.fy)>=Math.abs(P.fx)?BACK:FRONT,step=P.moving&&Math.floor(P.t*9)%2,x0=P.x-12,y0=P.y-18;
+ c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(P.x,P.y+14,10,3,0,0,7);c.fill();
+ S.forEach((row,j)=>{const r=step&&j>=12?LEGS[j-12]:row;for(let i=0;i<12;i++){const ch=r[i];if(ch!='.'){c.fillStyle=pal[ch];c.fillRect(x0+i*2,y0+j*2,2.2,2.2)}}})}
+function ball(){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(B.x+2,B.y+6,7,2.5,0,0,7);c.fill();
+ c.fillStyle='#fff';c.beginPath();c.arc(B.x,B.y,B.r,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=1;c.stroke();c.fillStyle='#222';
+ for(let k=0;k<2;k++){const an=B.a+k*Math.PI;c.beginPath();c.arc(B.x+Math.cos(an)*3.5,B.y+Math.sin(an)*2,2.2,0,7);c.fill()}}
+
+const tgt=d=>d.side=='L'?[L-10,330]:d.side=='R'?[R+10,330]:d.side=='T'?[(d.a+d.b)/2,TOP-10]:[(d.a+d.b)/2,BOT+10];
+const aim=()=>D.reduce((m,d)=>{const[t,u]=tgt(d),k=Math.hypot(t-P.x,u-P.y);return k<m[1]?[d,k]:m},[null,1e9])[0];
+function goal(d){P.has=false;if(cel)return;goals++;seen.add(d.id);cel={t:0,d};B.vx=B.vy=0;
+ document.getElementById('goals').textContent=goals;document.getElementById('seen').textContent=seen.size;
+ jump.querySelector(`[data-id="${d.id}"]`).classList.add('seen');hint.textContent=`GOAL! Opening ${d.label}…`;
+ if(!RM)for(let i=0;i<40;i++)conf.push({x:B.x,y:B.y,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,l:1,c:['#f6d743','#fff','#d2452f','#2f6fb0'][i%4]})}
+function edges(){const r=B.r;
+ if(B.x-r<L){const d=D.find(g=>g.side=='L'&&B.y>g.a&&B.y<g.b);if(d)return goal(d);B.x=L+r;B.vx=Math.abs(B.vx)*.7}
+ if(B.x+r>R){const d=D.find(g=>g.side=='R'&&B.y>g.a&&B.y<g.b);if(d)return goal(d);B.x=R-r;B.vx=-Math.abs(B.vx)*.7}
+ if(B.y-r<TOP){const d=D.find(g=>g.side=='T'&&B.x>g.a&&B.x<g.b);if(d)return goal(d);B.y=TOP+r;B.vy=Math.abs(B.vy)*.7}
+ if(B.y+r>BOT){const d=D.find(g=>g.side=='B'&&B.x>g.a&&B.x<g.b);if(d)return goal(d);B.y=BOT-r;B.vy=-Math.abs(B.vy)*.7}}
+function kick(){if(open||cel||!P.has)return;const[t,u]=tgt(aim()),dx=t-B.x,dy=u-B.y,m=Math.hypot(dx,dy)||1;B.vx=dx/m*560;B.vy=dy/m*560;P.has=false;P.cool=.5}
+function update(dt){P.moving=false;
+ if(cel){cel.t+=dt;if(cel.t>.9&&!open)show(cel.d)}
+ else if(!open){let dx=0,dy=0;if(keys.has('left'))dx--;if(keys.has('right'))dx++;if(keys.has('up'))dy--;if(keys.has('down'))dy++;
+  if(dx||dy){const m=Math.hypot(dx,dy);dx/=m;dy/=m;P.fx=dx;P.fy=dy;P.moving=true;P.t+=dt;P.x=Math.max(L+10,Math.min(R-10,P.x+dx*170*dt));P.y=Math.max(TOP+10,Math.min(BOT-16,P.y+dy*170*dt))}
+  P.cool=Math.max(0,P.cool-dt);if(!P.has&&!P.cool&&Math.hypot(B.x-P.x,B.y-(P.y+8))<26){P.has=true;B.vx=B.vy=0}
+  if(P.has){const tx=P.x+P.fx*16,ty=P.y+8+P.fy*14,k=Math.min(1,dt*18);B.x+=(tx-B.x)*k;B.y+=(ty-B.y)*k;if(P.moving)B.a+=170*dt/B.r}
+  else{B.x+=B.vx*dt;B.y+=B.vy*dt;const f=Math.exp(-1.7*dt);B.vx*=f;B.vy*=f;B.a+=Math.hypot(B.vx,B.vy)*dt/B.r}
+  edges();const h=P.has?`${TOUCH?'Tap Kick':'Press Space'} to score in ${aim().label}`:'Run to the ball to pick it up.';if(hint.textContent!=h&&!cel)hint.textContent=h}
+ for(let i=conf.length-1;i>=0;i--){const p=conf[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=200*dt;p.l-=dt*.8;if(p.l<=0)conf.splice(i,1)}}
+function draw(){const vw=cssW/scale,vh=cssH/scale,cx=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,P.x-vw/2)),cy=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,P.y-vh/2));
+ c.setTransform(1,0,0,1,0,0);c.fillStyle='#232a33';c.fillRect(0,0,cv.width,cv.height);
+ c.setTransform(scale*dpr,0,0,scale*dpr,-cx*scale*dpr,-cy*scale*dpr);
+ stadium();pitch();D.forEach(net);if(B.y<P.y+8){ball();player()}else{player();ball()}
+ conf.forEach(p=>{c.fillStyle=p.c;c.globalAlpha=Math.max(0,p.l);c.fillRect(p.x,p.y,4,3)});c.globalAlpha=1;
+ if(cel){c.setTransform(dpr,0,0,dpr,0,0);const s=Math.min(1,cel.t*4)*(RM?1:1+Math.sin(cel.t*12)*.04),fs=Math.round(Math.min(cssW*.18,96)*s);
+  c.font=`${fs}px "Bebas Neue",Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=8;c.strokeStyle='#151b22';c.strokeText('GOAL!',cssW/2,cssH/2);c.fillStyle='#f6d743';c.fillText('GOAL!',cssW/2,cssH/2)}}
+let last=performance.now();function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(frame)}
+const hint=document.getElementById('hint'),modal=document.getElementById('modal'),closeB=document.getElementById('close');
+const restHint=()=>hint.textContent='Run to the ball to pick it up.';
+function show(d){open=true;keys.clear();document.querySelectorAll('.pad .on').forEach(b=>b.classList.remove('on'));
+ document.getElementById('mi').innerHTML=ic(d.icon);document.getElementById('mt').textContent=d.label;document.getElementById('mtag').textContent=d.name;document.getElementById('mbody').innerHTML=d.html;
+ lastF=document.activeElement;modal.classList.add('open');closeB.focus()}
+function shut(){open=false;modal.classList.remove('open');keys.clear();if(cel){cel=null;B.x=450;B.y=330;B.vx=B.vy=0;P.x=450;P.y=420;P.fx=0;P.fy=-1;P.has=false}restHint();if(lastF&&lastF.focus)lastF.focus()}
+const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+addEventListener('keydown',e=>{if(open){if(e.key=='Escape')shut();return}const k=KM[e.code];
+ if(k){keys.add(k);e.preventDefault()}else if(e.code=='Space'&&(e.target==document.body||e.target==cv)){kick();e.preventDefault()}});
+addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys.delete(k)});addEventListener('blur',()=>keys.clear());
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k,off=()=>{keys.delete(k);b.classList.remove('on')};
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off));b.addEventListener('contextmenu',e=>e.preventDefault())});
+document.getElementById('kick').addEventListener('pointerdown',e=>{e.preventDefault();kick()});
+jump.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;const d=D.find(x=>x.id==id);seen.add(id);e.target.classList.add('seen');document.getElementById('seen').textContent=seen.size;show(d)});
+closeB.addEventListener('click',shut);
+document.getElementById('mbody').addEventListener('click',e=>{const f=e.target.closest('.front,.fb');if(!f)return;const cd=f.closest('.card');cd.classList.toggle('flip');(cd.classList.contains('flip')?cd.querySelector('.fb'):cd.querySelector('.front')).focus({preventScroll:true})});modal.addEventListener('click',e=>{if(e.target==modal)shut()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{});
+const MS=[['PG in Anatomy','done','Completed and passed my postgraduate degree in Anatomy. Officially a specialist.','cap'],
+['First line of code','done','Started Python with zero coding knowledge, learning by building a Discord bot.','code'],
+['Barbarix','done','My Clash of Clans Discord bot: CWL signups, Legend day stats and member duels.','bot'],
+['Stathut.in','done','Stats website for Clash of Clans players, now running on my own VPS.','chart'],
+['AnatSphere','done','Launched my anatomy Shorts channel on YouTube.','play'],
+['StatHut app','done','Built a Flutter Android app and got it running on a real phone.','phone'],
+['Legend and upgrade trackers','done','Global Legend League tracker and a village upgrade tracker on Stathut.in.','trophy'],
+['This portfolio','now','Turning my story into a little football game you are playing right now.','layout'],
+['StatHut on Play Store','now','Getting the app ready for its public release.','store'],
+['TrophyPulse','next','One brand for all my gaming tools: Stathut, Barbarix and BrawlBuddy.','crown'],
+['Anatomy study site','next','A question bank and topic pages to help students learn anatomy.','book']];
+const SL={done:'Done',now:'In progress',next:'Up next'},track=document.getElementById('track'),rail=document.getElementById('rail');
+track.innerHTML=MS.map(m=>`<li class="ms ${m[1]}" data-s="${m[1]}"><span class="pin">${ic(m[3])}</span><button class="mc" aria-expanded="false"><span class="st">${SL[m[1]]}</span><b>${m[0]}</b><span class="more">${m[2]}</span><span class="tap">Tap to read</span></button></li>`).join('');
+const dn=MS.filter(m=>m[1]=='done').length;document.getElementById('pbar').style.width=(dn/MS.length*100)+'%';document.getElementById('plbl').textContent=`${dn} of ${MS.length} milestones done`;
+track.addEventListener('click',e=>{const b=e.target.closest('.mc');if(b)b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')=='true'?'false':'true')});
+document.getElementById('flt').addEventListener('click',e=>{const f=e.target.dataset&&e.target.dataset.f;if(!f)return;
+ document.querySelectorAll('#flt button').forEach(b=>b.setAttribute('aria-pressed',b==e.target));
+ track.querySelectorAll('.ms').forEach(li=>li.hidden=f!='all'&&li.dataset.s!=f);rail.scrollTo({left:0,behavior:RM?'auto':'smooth'})});
+document.getElementById('rp').addEventListener('click',()=>rail.scrollBy({left:-250,behavior:RM?'auto':'smooth'}));
+document.getElementById('rn').addEventListener('click',()=>rail.scrollBy({left:250,behavior:RM?'auto':'smooth'}));
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>
